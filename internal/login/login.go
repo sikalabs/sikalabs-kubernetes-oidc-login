@@ -203,7 +203,7 @@ func buildCredential(tr *tokenResponse) execCredential {
 	}
 }
 
-func Login(issuerURL, clientID, clientSecret, callbackOrigin string) error {
+func Login(issuerURL, clientID, clientSecret, callbackOrigin string, scopes []string) error {
 	cached, _ := loadTokenCache(issuerURL, clientID, clientSecret)
 
 	if cached != nil && isCredentialValid(&cached.Credential) {
@@ -256,7 +256,7 @@ func Login(issuerURL, clientID, clientSecret, callbackOrigin string) error {
 		"response_type":         {"code"},
 		"client_id":             {clientID},
 		"redirect_uri":          {redirectURI},
-		"scope":                 {"openid"},
+		"scope":                 {strings.Join(scopes, " ")},
 		"code_challenge":        {pkceChallenge(codeVerifier)},
 		"code_challenge_method": {"S256"},
 		"state":                 {state},
