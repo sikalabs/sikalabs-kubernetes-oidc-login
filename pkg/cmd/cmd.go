@@ -11,6 +11,7 @@ import (
 var FlagIssuer string
 var FlagClientID string
 var FlagClientSecret string
+var FlagCallbackOrigin string
 
 type GetCmdOpts struct {
 	NameOverride string
@@ -28,7 +29,7 @@ func GetCmd(opts ...GetCmdOpts) *cobra.Command {
 		Args:         cobra.NoArgs,
 		SilenceUsage: true,
 		RunE: func(c *cobra.Command, args []string) error {
-			return login.Login(FlagIssuer, FlagClientID, FlagClientSecret)
+			return login.Login(FlagIssuer, FlagClientID, FlagClientSecret, FlagCallbackOrigin)
 		},
 	}
 	Cmd.Flags().StringVar(&FlagIssuer, "oidc-issuer-url", "", "OIDC Issuer URL")
@@ -36,6 +37,7 @@ func GetCmd(opts ...GetCmdOpts) *cobra.Command {
 	Cmd.Flags().StringVar(&FlagClientID, "oidc-client-id", "", "OIDC Client ID")
 	Cmd.MarkFlagRequired("oidc-client-id")
 	Cmd.Flags().StringVar(&FlagClientSecret, "oidc-client-secret", "", "OIDC Client Secret")
+	Cmd.Flags().StringVar(&FlagCallbackOrigin, "callback-origin", "http://127.0.0.1:9999", "Origin (scheme://host:port) of the local OAuth callback server")
 
 	var VersionCmd = &cobra.Command{
 		Use:     "version",

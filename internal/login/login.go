@@ -203,7 +203,7 @@ func buildCredential(tr *tokenResponse) execCredential {
 	}
 }
 
-func Login(issuerURL, clientID, clientSecret string) error {
+func Login(issuerURL, clientID, clientSecret, callbackOrigin string) error {
 	cached, _ := loadTokenCache(issuerURL, clientID, clientSecret)
 
 	if cached != nil && isCredentialValid(&cached.Credential) {
@@ -230,11 +230,23 @@ func Login(issuerURL, clientID, clientSecret string) error {
 		fmt.Fprintf(os.Stderr, "Token refresh failed, re-authenticating: %v\n", err)
 	}
 
-	ln, err := net.Listen("tcp", "127.0.0.1:9999")
+	origin, err := url.Parse(strings.TrimRight(callbackOrigin, "/"))
+	if err != nil || origin.Scheme == "" || origin.Host == "" {
+		return fmt.Errorf("invalid callback origin: %q", callbackOrigin)
+	}
+	listenAddr := origin.Host
+	if origin.Port() == "" {
+		port := "80"
+		if origin.Scheme == "https" {
+			port = "443"
+		}
+		listenAddr = net.JoinHostPort(origin.Hostname(), port)
+	}
+	ln, err := net.Listen("tcp", listenAddr)
 	if err != nil {
 		return err
 	}
-	redirectURI := "http://127.0.0.1:9999/callback"
+	redirectURI := origin.String() + "/callback"
 
 	codeVerifier := randomBase64URL(64)
 	state := randomBase64URL(16)
